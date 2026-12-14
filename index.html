@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Boutique Minecraft — Tableau de bord</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Boutique">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1b1d22">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1b1d22; --panel: #262a31; --panel2: #2f343c; --line: #3b414b;
+    --txt: #e9ecef; --mute: #9aa3ad; --green: #5bbf3a; --green2: #3f8f26;
+    --gold: #f2c744; --blue: #4fa3e0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: Inter, system-ui, sans-serif; color: var(--txt);
+    background:
+      linear-gradient(180deg, rgba(27,29,34,.2), var(--bg) 340px),
+      repeating-linear-gradient(90deg, #2b3a1f 0 16px, #2f4022 16px 32px) top/100% 340px no-repeat,
+      var(--bg);
+  }
+  .px { font-family: "Press Start 2P", monospace; }
+  img.icon { image-rendering: pixelated; width: 32px; height: 32px; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top)) 20px 60px; }
+
+  header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 26px; }
+  header .logo { width: 64px; height: 64px; background: var(--panel); border: 3px solid #000;
+    box-shadow: inset -4px -4px 0 #1a1c20, inset 4px 4px 0 #4a515c; display: grid; place-items: center; }
+  header .logo img { width: 44px; height: 44px; }
+  header h1 { font-size: 22px; margin: 0; line-height: 1.5; text-shadow: 3px 3px 0 #000; }
+  header p { margin: 4px 0 0; color: var(--mute); font-size: 14px; }
+  header .tools { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+  select, input[type=search] {
+    background: var(--panel); color: var(--txt); border: 2px solid #000; padding: 8px 10px;
+    font: inherit; box-shadow: inset 2px 2px 0 #4a515c;
+  }
+
+  .grid { display: grid; gap: 16px; }
+  .kpis { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); margin-bottom: 22px; }
+  @media (max-width: 500px) {
+    .wrap { padding-left: 12px; padding-right: 12px; }
+    .grid { gap: 10px; }
+    header h1 { font-size: 16px; }
+    .card { padding: 12px; }
+    .kpi .val { font-size: 19px; }
+    .kpi .lbl { font-size: 10px; }
+    .chart { gap: 3px; height: 180px; }
+    .bar .m { font-size: 8px; }
+    .bar .v { font-size: 8px; writing-mode: vertical-rl; transform: rotate(180deg); }
+    .cat { grid-template-columns: 28px minmax(0, 1fr) 84px; gap: 8px; }
+    .cat .amt { font-size: 13px; }
+  }
+  .grid > * { min-width: 0; }
+  .card {
+    background: var(--panel); border: 3px solid #000; padding: 16px;
+    box-shadow: inset -4px -4px 0 #1a1c20, inset 4px 4px 0 #3d434d;
+  }
+  .kpi .lbl { font-size: 12px; color: var(--mute); text-transform: uppercase; letter-spacing: .06em; display: flex; gap: 8px; align-items: center; }
+  .kpi .lbl img { width: 20px; height: 20px; }
+  .kpi .val { font-size: 26px; font-weight: 800; margin-top: 8px; }
+  .kpi.main .val { color: var(--green); }
+
+  h2 { font-size: 13px; margin: 0 0 16px; color: var(--gold); text-shadow: 2px 2px 0 #000; }
+  .two { grid-template-columns: 1.4fr 1fr; margin-bottom: 22px; }
+  @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+
+  /* graphique mois */
+  .chart { display: flex; align-items: flex-end; gap: 6px; height: 220px; padding-top: 10px; }
+  .bar { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; position: relative; }
+  .bar .b { width: 100%; background: linear-gradient(var(--green), var(--green2)); border: 2px solid #000;
+    box-shadow: inset 3px 3px 0 rgba(255,255,255,.25); min-height: 2px; transition: height .4s; }
+  .bar .b.zero { background: var(--line); box-shadow: none; }
+  .bar .m { font-size: 11px; color: var(--mute); margin-top: 6px; }
+  .bar .v { font-size: 10px; color: var(--txt); margin-bottom: 4px; white-space: nowrap; }
+
+  /* catégories */
+  .cat { display: grid; grid-template-columns: 34px 1fr 100px; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .cat .emo { font-size: 22px; text-align: center; }
+  .cat .name { font-size: 14px; }
+  .track { height: 10px; background: #15171b; border: 2px solid #000; margin-top: 5px; }
+  .track span { display: block; height: 100%; background: var(--blue); }
+  .cat .amt { font-weight: 700; font-size: 14px; text-align: right; }
+
+  /* top items en slots d'inventaire */
+  .slots { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); margin-bottom: 22px; }
+  .slot { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: center; position: relative; }
+  .slot .box { width: 56px; height: 56px; background: #8b8b8b; border: 3px solid #000;
+    box-shadow: inset -3px -3px 0 #fff, inset 3px 3px 0 #373737; display: grid; place-items: center; }
+  .slot .box img { width: 36px; height: 36px; }
+  .slot .rank { position: absolute; top: 6px; right: 8px; color: var(--gold); font-size: 10px; }
+  .slot .n { font-weight: 700; font-size: 14px; padding-right: 26px; }
+  .slot .s { font-size: 12px; color: var(--mute); margin-top: 3px; }
+  .slot .ca { color: var(--green); font-weight: 800; font-size: 16px; margin-top: 4px; }
+
+  /* historique */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; color: var(--mute); font-weight: 600; font-size: 12px; text-transform: uppercase; padding: 8px; border-bottom: 2px solid #000; }
+  td { padding: 8px; border-bottom: 1px solid var(--line); }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  td .it { display: flex; align-items: center; gap: 10px; }
+  td .it img { width: 24px; height: 24px; }
+  tr:hover td { background: var(--panel2); }
+  .hist-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .hist-head h2 { margin: 0; }
+  .tablewrap { overflow-x: auto; }
+  footer { color: var(--mute); font-size: 12px; margin-top: 26px; text-align: center; }
+  .emo-fallback { font-size: 22px; line-height: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><img class="icon" data-key="emerald" data-cat="Minerais et matériaux" alt=""></div>
+    <div>
+      <h1 class="px">Boutique Minecraft</h1>
+      <p id="sub"></p>
+    </div>
+    <div class="tools">
+      <label for="year" style="color:var(--mute);font-size:13px">Année</label>
+      <select id="year"></select>
+    </div>
+  </header>
+
+  <section class="grid kpis" id="kpis"></section>
+
+  <section class="grid two">
+    <div class="card">
+      <h2 class="px">Ventes par mois</h2>
+      <div class="chart" id="chart"></div>
+    </div>
+    <div class="card">
+      <h2 class="px">Par catégorie</h2>
+      <div id="cats"></div>
+    </div>
+  </section>
+
+  <h2 class="px">Top des items</h2>
+  <section class="grid slots" id="top"></section>
+
+  <section class="card">
+    <div class="hist-head">
+      <h2 class="px">Historique</h2>
+      <input type="search" id="q" placeholder="Chercher un item ou un acheteur…">
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Date</th><th>Item</th><th class="num">Quantité</th><th class="num">Prix unitaire</th><th class="num">Total</th><th>Acheteur</th></tr></thead>
+        <tbody id="hist"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>
+let DATA = {"ventes": [{"date": "2026-11-30", "item": "Firework Rocket", "qte": 128, "prix": 6.0, "acheteur": ""}, {"date": "2026-11-30", "item": "Slimeball", "qte": 320, "prix": 0.875, "acheteur": ""}, {"date": "2026-12-01", "item": "Firework Rocket", "qte": 256, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Totem of Undying", "qte": 1, "prix": 1000.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Golden Carrot", "qte": 320, "prix": 1.5625, "acheteur": ""}, {"date": "2026-12-02", "item": "Firework Rocket", "qte": 128, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Totem of Undying", "qte": 1, "prix": 1000.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Carrot", "qte": 64, "prix": 0.390625, "acheteur": ""}, {"date": "2026-12-02", "item": "Block of Iron", "qte": 192, "prix": 2.96875, "acheteur": ""}, {"date": "2026-12-04", "item": "Firework Rocket", "qte": 256, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-05", "item": "Firework Rocket", "qte": 128, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-07", "item": "Carrot", "qte": 192, "prix": 0.39, "acheteur": ""}, {"date": "2026-12-07", "item": "Totem of Undying", "qte": 1, "prix": 1000.0, "acheteur": ""}, {"date": "2026-12-07", "item": "Nether Quartz", "qte": 880, "prix": 4.6875, "acheteur": ""}, {"date": "2026-12-07", "item": "Carrot", "qte": 512, "prix": 0.39, "acheteur": ""}, {"date": "2026-12-08", "item": "Nether Quartz", "qte": 80, "prix": 4.6875, "acheteur": ""}, {"date": "2026-12-11", "item": "Golden Carrot", "qte": 512, "prix": 1.5625, "acheteur": ""}, {"date": "2026-12-11", "item": "Carrot", "qte": 64, "prix": 0.390625, "acheteur": ""}], "taxe": 0.1, "items": {"Golden Carrot": ["golden_carrot", "Nourriture"], "Block of Iron": ["iron_block", "Blocs"], "Totem of Undying": ["totem_of_undying", "Objets divers"], "Carrot": ["carrot", "Nourriture"], "Slimeball": ["slime_ball", "Blocs"], "Firework Rocket": ["firework_rocket", "Objets divers"], "Nether Quartz": ["quartz", "Minerais et matériaux"]}, "genere": "2026-12-14T21:34:40", "fichier": "comptes_minecraft_26.3.xlsx"};
+
+const TEX_BASE = "https://raw.githubusercontent.com/PrismarineJS/minecraft-assets/master/data/1.21.9/";
+const CAT_EMOJI = { "Blocs": "🧱", "Objets divers": "🎆", "Minerais et matériaux": "💎", "Nourriture": "🥕",
+  "Redstone": "🔴", "Outils": "⛏️", "Armures": "🛡️", "Armes": "⚔️", "Potions et effets": "🧪" };
+const MOIS = ["Janv.", "Févr.", "Mars", "Avr.", "Mai", "Juin", "Juil.", "Août", "Sept.", "Oct.", "Nov.", "Déc."];
+const eur = n => n.toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
+const int = n => n.toLocaleString("fr-FR");
+const fdate = s => new Date(s + "T00:00:00").toLocaleDateString("fr-FR");
+const $ = id => document.getElementById(id);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+
+let textures = {};          // clé -> chemin de texture
+let sales = [];
+const info = name => DATA.items[name] || [null, "Objets divers"];
+
+function icon(name, size) {
+  const [key, cat] = info(name);
+  const img = el("img", "icon"); img.alt = "";
+  if (size) img.style.width = img.style.height = size + "px";
+  img.dataset.key = key || ""; img.dataset.cat = cat;
+  setSrc(img);
+  return img;
+}
+function setSrc(img) {
+  const t = textures[img.dataset.key];
+  const fallback = () => { const s = el("span", "emo-fallback", CAT_EMOJI[img.dataset.cat] || "📦"); img.replaceWith(s); };
+  if (!t) { if (Object.keys(textures).length) fallback(); return; }
+  const m = t.match(/^(?:minecraft:)?(block|items?)\/(.+)$/);
+  if (!m) return fallback();
+  img.onerror = fallback;
+  img.src = TEX_BASE + (m[1] === "block" ? "blocks/" : "items/") + m[2] + ".png";
+}
+
+function kpi(label, value, key, main) {
+  const c = el("div", "card kpi" + (main ? " main" : ""));
+  const l = el("div", "lbl");
+  if (key) { const i = el("img", "icon"); i.dataset.key = key; i.dataset.cat = ""; setSrc(i); l.append(i); }
+  l.append(label);
+  c.append(l, el("div", "val", value));
+  return c;
+}
+
+function render() {
+  const year = +$("year").value;
+  const ys = sales.filter(s => s.date.startsWith(year + "-"));
+  const ca = ys.reduce((a, s) => a + s.total, 0);
+  const qte = ys.reduce((a, s) => a + s.qte, 0);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const days = s => (today - new Date(s.date + "T00:00:00")) / 864e5;
+  const last7 = sales.filter(s => days(s) >= 0 && days(s) <= 6).reduce((a, s) => a + s.total, 0);
+  const ym = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0");
+  const month = sales.filter(s => s.date.startsWith(ym)).reduce((a, s) => a + s.total, 0);
+  const lastDate = sales.length ? sales.map(s => s.date).sort().at(-1) : null;
+
+  $("kpis").replaceChildren(
+    kpi("Chiffre d'affaires " + year, eur(ca), "emerald", true),
+    kpi("Après taxe (" + Math.round(DATA.taxe * 100) + " %)", eur(ca * (1 - DATA.taxe)), "gold_ingot"),
+    kpi("Ventes", int(ys.length), "book"),
+    kpi("Vente moyenne", eur(ys.length ? ca / ys.length : 0), "paper"),
+    kpi("Items vendus", int(qte), "bundle"),
+    kpi("7 derniers jours", eur(last7), "clock"),
+    kpi("Mois en cours", eur(month), "map"),
+    kpi("Dernière vente", lastDate ? fdate(lastDate) : "—", "writable_book"),
+  );
+
+  // mois
+  const pm = Array(12).fill(0);
+  ys.forEach(s => pm[+s.date.slice(5, 7) - 1] += s.total);
+  const max = Math.max(...pm, 1);
+  $("chart").replaceChildren(...pm.map((v, i) => {
+    const b = el("div", "bar"); b.title = MOIS[i] + " : " + eur(v);
+    const bar = el("div", "b" + (v ? "" : " zero")); bar.style.height = (v / max * 80) + "%";
+    b.append(el("div", "v", v ? Math.round(v).toLocaleString("fr-FR") + " €" : ""), bar, el("div", "m", MOIS[i]));
+    return b;
+  }));
+
+  // par item
+  const byItem = {};
+  ys.forEach(s => { const o = byItem[s.item] ||= { item: s.item, ca: 0, qte: 0, n: 0 }; o.ca += s.total; o.qte += s.qte; o.n++; });
+  const items = Object.values(byItem).sort((a, b) => b.ca - a.ca);
+  $("top").replaceChildren(...items.slice(0, 12).map((o, i) => {
+    const c = el("div", "card slot");
+    const box = el("div", "box"); box.append(icon(o.item));
+    const t = el("div");
+    t.append(el("div", "n", o.item), el("div", "ca", eur(o.ca)),
+             el("div", "s", int(o.qte) + " vendus · " + eur(o.ca / o.qte) + " / u · " + o.n + " vente" + (o.n > 1 ? "s" : "")));
+    c.append(box, t, el("div", "rank px", "#" + (i + 1)));
+    return c;
+  }));
+  if (!items.length) $("top").append(el("p", null, "Aucune vente cette année."));
+
+  // catégories
+  const byCat = {};
+  ys.forEach(s => byCat[info(s.item)[1]] = (byCat[info(s.item)[1]] || 0) + s.total);
+  const cats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+  const cmax = Math.max(...cats.map(c => c[1]), 1);
+  $("cats").replaceChildren(...cats.map(([name, v]) => {
+    const r = el("div", "cat");
+    const mid = el("div"); const tr = el("div", "track"); const sp = el("span"); sp.style.width = (v / cmax * 100) + "%";
+    tr.append(sp); mid.append(el("div", "name", name), tr);
+    r.append(el("div", "emo", CAT_EMOJI[name] || "📦"), mid, el("div", "amt", eur(v)));
+    return r;
+  }));
+
+  renderHist();
+}
+
+function renderHist() {
+  const q = $("q").value.trim().toLowerCase();
+  const rows = sales.filter(s => !q || s.item.toLowerCase().includes(q) || (s.acheteur || "").toLowerCase().includes(q))
+                    .sort((a, b) => b.date.localeCompare(a.date));
+  $("hist").replaceChildren(...rows.map(s => {
+    const tr = el("tr");
+    const it = el("div", "it"); it.append(icon(s.item, 24), s.item);
+    const tdItem = el("td"); tdItem.append(it);
+    tr.append(el("td", null, fdate(s.date)), tdItem, el("td", "num", int(s.qte)),
+              el("td", "num", eur(s.prix)), el("td", "num", eur(s.total)), el("td", null, s.acheteur || ""));
+    return tr;
+  }));
+}
+
+function charger(d) {
+  DATA = d;
+  sales = d.ventes.map(v => ({ ...v, total: v.qte * v.prix }));
+  const choisie = $("year").value;
+  const years = [...new Set(sales.map(s => +s.date.slice(0, 4)))].sort();
+  if (!years.length) years.push(new Date().getFullYear());
+  $("year").replaceChildren(...years.map(y => { const o = el("option", null, y); o.value = y; return o; }));
+  $("year").value = years.includes(+choisie) ? choisie : years.at(-1);
+  $("sub").textContent = int(sales.length) + " ventes enregistrées · mis à jour le " + new Date(d.genere).toLocaleString("fr-FR");
+  $("foot").textContent = "Généré depuis " + d.fichier + ". Images : PrismarineJS minecraft-assets.";
+  render();
+}
+$("year").onchange = render;
+$("q").oninput = renderHist;
+charger(DATA);
+
+// En ligne : relit data.json toutes les minutes et à chaque retour sur l'app
+function rafraichir() {
+  if (location.protocol === "file:") return;
+  fetch("data.json?t=" + Date.now(), { cache: "no-store" })
+    .then(r => r.ok ? r.json() : null)
+    .then(d => { if (d && d.genere !== DATA.genere) charger(d); })
+    .catch(() => {});
+}
+rafraichir();
+setInterval(rafraichir, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) rafraichir(); });
+
+fetch(TEX_BASE + "items_textures.json")
+  .then(r => r.json())
+  .then(list => { list.forEach(t => textures[t.name] = t.texture); document.querySelectorAll("img.icon").forEach(setSrc); })
+  .catch(() => { textures = { _: 1 }; document.querySelectorAll("img.icon").forEach(setSrc); });
+</script>
+</body>
+</html>
