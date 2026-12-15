@@ -32,9 +32,19 @@
   img.icon { image-rendering: pixelated; width: 32px; height: 32px; }
   .wrap { max-width: 1200px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top)) 20px 60px; }
 
-  .banner { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover;
-    border: 3px solid #000; box-shadow: 0 0 0 2px var(--red2), 0 10px 30px rgba(227,38,47,.25); margin-bottom: 18px; }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* écran d'accueil */
+  .accueil { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 32px; padding: 24px; overflow: hidden; background: #000; }
+  .accueil::before { content: ""; position: absolute; inset: -40px; background: url(banniere.jpg) center / cover;
+    filter: blur(28px) brightness(.45); }
+  .accueil img { position: relative; width: min(1100px, 100%); max-height: 70vh; object-fit: contain;
+    border: 3px solid #000; box-shadow: 0 0 0 2px var(--red2), 0 20px 60px rgba(227,38,47,.35); }
+  .accueil .entrer { position: relative; font-size: 15px; color: #fff; text-decoration: none; background: var(--red);
+    border: 3px solid #000; padding: 18px 30px; box-shadow: inset -4px -4px 0 var(--red2), inset 4px 4px 0 #ff7a80, 0 0 30px rgba(227,38,47,.5);
+    text-shadow: 2px 2px 0 #000; transition: transform .1s; white-space: nowrap; text-align: center; }
+  @media (max-width: 500px) { .accueil .entrer { font-size: 11px; padding: 16px 20px; } }
+  .accueil .entrer:hover, .accueil .entrer:focus-visible { transform: scale(1.05); outline: 3px solid #fff; outline-offset: 3px; }
+  .accueil[hidden], .wrap[hidden] { display: none; }
   header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 26px; }
   header .logo { width: 64px; height: 64px; background: var(--panel); border: 3px solid #000;
     box-shadow: inset -4px -4px 0 #050505, inset 4px 4px 0 var(--red2); display: grid; place-items: center; }
@@ -123,11 +133,15 @@
 </style>
 </head>
 <body>
-<div class="wrap">
-  <img class="banner" src="banniere.jpg" alt="AvenShop, ma boutique Minecraft">
+<section class="accueil" id="accueil">
+  <img src="banniere.jpg" alt="AvenShop, ma boutique Minecraft">
+  <a class="entrer px" href="#boutique">Entrer dans le shop</a>
+</section>
+<div class="wrap" id="boutique" hidden>
   <header>
+    <div class="logo"><a href="#" title="Accueil"><img class="icon" data-key="redstone" data-cat="Redstone" alt="Accueil"></a></div>
     <div>
-      <h1 class="sr-only">AvenShop</h1>
+      <h1 class="px">Aven<span>Shop</span></h1>
       <p id="sub"></p>
     </div>
     <div class="tools">
@@ -169,7 +183,7 @@
 </div>
 
 <script>
-let DATA = {"ventes": [{"date": "2026-11-30", "item": "Firework Rocket", "qte": 128, "prix": 6.0, "acheteur": ""}, {"date": "2026-11-30", "item": "Slimeball", "qte": 320, "prix": 0.875, "acheteur": ""}, {"date": "2026-12-01", "item": "Firework Rocket", "qte": 256, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Totem of Undying", "qte": 1, "prix": 1000.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Golden Carrot", "qte": 320, "prix": 1.5625, "acheteur": ""}, {"date": "2026-12-02", "item": "Firework Rocket", "qte": 128, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Totem of Undying", "qte": 1, "prix": 1000.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Carrot", "qte": 64, "prix": 0.390625, "acheteur": ""}, {"date": "2026-12-02", "item": "Block of Iron", "qte": 192, "prix": 2.96875, "acheteur": ""}, {"date": "2026-12-04", "item": "Firework Rocket", "qte": 256, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-05", "item": "Firework Rocket", "qte": 128, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-07", "item": "Carrot", "qte": 192, "prix": 0.39, "acheteur": ""}, {"date": "2026-12-07", "item": "Totem of Undying", "qte": 1, "prix": 1000.0, "acheteur": ""}, {"date": "2026-12-07", "item": "Nether Quartz", "qte": 880, "prix": 4.6875, "acheteur": ""}, {"date": "2026-12-07", "item": "Carrot", "qte": 512, "prix": 0.39, "acheteur": ""}, {"date": "2026-12-08", "item": "Nether Quartz", "qte": 80, "prix": 4.6875, "acheteur": ""}, {"date": "2026-12-11", "item": "Golden Carrot", "qte": 512, "prix": 1.5625, "acheteur": ""}, {"date": "2026-12-11", "item": "Carrot", "qte": 64, "prix": 0.390625, "acheteur": ""}, {"date": "2026-12-15", "item": "Netherite Upgrade", "qte": 4, "prix": 2400.0, "acheteur": ""}], "taxe": 0.1, "items": {"Totem of Undying": ["totem_of_undying", "Objets divers"], "Firework Rocket": ["firework_rocket", "Objets divers"], "Slimeball": ["slime_ball", "Blocs"], "Golden Carrot": ["golden_carrot", "Nourriture"], "Block of Iron": ["iron_block", "Blocs"], "Carrot": ["carrot", "Nourriture"], "Netherite Upgrade": ["netherite_upgrade_smithing_template", "Objets divers"], "Nether Quartz": ["quartz", "Minerais et matériaux"]}, "genere": "2026-12-15T18:23:46", "fichier": "comptes_minecraft_26.3.xlsx"};
+let DATA = {"ventes": [{"date": "2026-11-30", "item": "Firework Rocket", "qte": 128, "prix": 6.0, "acheteur": ""}, {"date": "2026-11-30", "item": "Slimeball", "qte": 320, "prix": 0.875, "acheteur": ""}, {"date": "2026-12-01", "item": "Firework Rocket", "qte": 256, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Totem of Undying", "qte": 1, "prix": 1000.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Golden Carrot", "qte": 320, "prix": 1.5625, "acheteur": ""}, {"date": "2026-12-02", "item": "Firework Rocket", "qte": 128, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Totem of Undying", "qte": 1, "prix": 1000.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Carrot", "qte": 64, "prix": 0.390625, "acheteur": ""}, {"date": "2026-12-02", "item": "Block of Iron", "qte": 192, "prix": 2.96875, "acheteur": ""}, {"date": "2026-12-04", "item": "Firework Rocket", "qte": 256, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-05", "item": "Firework Rocket", "qte": 128, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-07", "item": "Carrot", "qte": 192, "prix": 0.39, "acheteur": ""}, {"date": "2026-12-07", "item": "Totem of Undying", "qte": 1, "prix": 1000.0, "acheteur": ""}, {"date": "2026-12-07", "item": "Nether Quartz", "qte": 880, "prix": 4.6875, "acheteur": ""}, {"date": "2026-12-07", "item": "Carrot", "qte": 512, "prix": 0.39, "acheteur": ""}, {"date": "2026-12-08", "item": "Nether Quartz", "qte": 80, "prix": 4.6875, "acheteur": ""}, {"date": "2026-12-11", "item": "Golden Carrot", "qte": 512, "prix": 1.5625, "acheteur": ""}, {"date": "2026-12-11", "item": "Carrot", "qte": 64, "prix": 0.390625, "acheteur": ""}, {"date": "2026-12-15", "item": "Netherite Upgrade", "qte": 4, "prix": 2400.0, "acheteur": ""}], "taxe": 0.1, "items": {"Totem of Undying": ["totem_of_undying", "Objets divers"], "Golden Carrot": ["golden_carrot", "Nourriture"], "Block of Iron": ["iron_block", "Blocs"], "Nether Quartz": ["quartz", "Minerais et matériaux"], "Carrot": ["carrot", "Nourriture"], "Netherite Upgrade": ["netherite_upgrade_smithing_template", "Objets divers"], "Firework Rocket": ["firework_rocket", "Objets divers"], "Slimeball": ["slime_ball", "Blocs"]}, "genere": "2026-12-15T18:27:21", "fichier": "comptes_minecraft_26.3.xlsx"};
 
 const TEX_BASE = "https://raw.githubusercontent.com/PrismarineJS/minecraft-assets/master/data/1.21.9/";
 const CAT_EMOJI = { "Blocs": "🧱", "Objets divers": "🎆", "Minerais et matériaux": "💎", "Nourriture": "🥕",
@@ -307,6 +321,16 @@ function charger(d) {
 $("year").onchange = render;
 $("q").oninput = renderHist;
 charger(DATA);
+
+// Accueil (image) par défaut, le shop quand l'adresse finit par #boutique : le bouton Retour revient à l'accueil
+function vue() {
+  const shop = location.hash === "#boutique";
+  $("accueil").hidden = shop;
+  $("boutique").hidden = !shop;
+  if (shop) scrollTo(0, 0);
+}
+addEventListener("hashchange", vue);
+vue();
 
 // En ligne : relit data.json toutes les minutes et à chaque retour sur l'app
 function rafraichir() {
