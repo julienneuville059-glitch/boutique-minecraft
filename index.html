@@ -60,7 +60,31 @@
     text-shadow: 2px 2px 0 #000; transition: transform .1s; white-space: nowrap; text-align: center; }
   @media (max-width: 500px) { .accueil .entrer { font-size: 11px; padding: 16px 20px; } }
   .accueil .entrer:hover, .accueil .entrer:focus-visible { transform: scale(1.05); outline: 3px solid #fff; outline-offset: 3px; }
-  .accueil[hidden], .wrap[hidden] { display: none; }
+  .accueil[hidden], .wrap[hidden], .card[hidden] { display: none; }
+  .accueil .actions { position: relative; display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
+  .accueil .demander { font-size: 13px; color: #fff; text-decoration: none; background: #000a; border: 3px solid var(--red);
+    padding: 18px 24px; text-shadow: 2px 2px 0 #000; white-space: nowrap; }
+  .accueil .demander:hover, .accueil .demander:focus-visible { background: var(--red2); outline: 3px solid #fff; outline-offset: 3px; }
+  @media (max-width: 500px) { .accueil .demander { font-size: 10px; padding: 14px 18px; } }
+
+  /* page demande */
+  #demande { max-width: 680px; }
+  .formdem, .merci { display: grid; gap: 16px; }
+  .formdem label { display: flex; flex-direction: column; justify-content: flex-end; font-size: 14px; font-weight: 600; }
+  .formdem label > input, .formdem label > textarea { margin-top: 6px; }
+  .formdem small { color: var(--mute); font-weight: 400; }
+  .formdem input, .formdem textarea { background: #050505; color: var(--txt); border: 2px solid #000; padding: 12px;
+    font: 400 16px Inter, system-ui, sans-serif; box-shadow: inset 2px 2px 0 var(--red2); width: 100%; }
+  .formdem input:focus-visible, .formdem textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+  .formdem [aria-invalid="true"] { border-color: var(--accent); }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 500px) { .duo { grid-template-columns: 1fr; } }
+  .erreur { color: var(--accent); margin: 0; min-height: 1em; font-size: 14px; }
+  .envoyer { justify-self: start; font-size: 12px; color: #fff; background: var(--red); border: 3px solid #000; padding: 16px 22px; cursor: pointer;
+    box-shadow: inset -4px -4px 0 var(--red2), inset 4px 4px 0 #ff7a80; text-shadow: 2px 2px 0 #000; }
+  .envoyer:hover, .envoyer:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .envoyer:disabled { opacity: .6; cursor: wait; }
+  .merci p { margin: 0; color: var(--txt); }
   header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 26px; }
   header .logo { width: 64px; height: 64px; background: var(--panel); border: 3px solid #000;
     box-shadow: inset -4px -4px 0 #050505, inset 4px 4px 0 var(--red2); display: grid; place-items: center; }
@@ -152,8 +176,37 @@
 <section class="accueil" id="accueil">
   <canvas id="braises" aria-hidden="true"></canvas>
   <img src="banniere.jpg" alt="AvenShop, ma boutique Minecraft">
-  <a class="entrer px" href="#boutique">Entrer dans le shop</a>
+  <div class="actions">
+    <a class="entrer px" href="#boutique">Entrer dans le shop</a>
+    <a class="demander px" href="#demande">Faire une demande</a>
+  </div>
 </section>
+<div class="wrap" id="demande" hidden>
+  <header>
+    <div class="logo"><a href="#" title="Accueil"><img class="icon" data-key="writable_book" data-cat="" alt="Accueil"></a></div>
+    <div>
+      <h1 class="px">Faire une demande</h1>
+      <p>Dis-moi l'item qu'il te faut : je te recontacte en jeu.</p>
+    </div>
+  </header>
+  <form class="card formdem" id="formdem" novalidate>
+    <label>Ton pseudo Minecraft<input name="pseudo" required maxlength="16" autocomplete="nickname"></label>
+    <label>Item voulu<input name="objet" list="liste-items" required maxlength="80" placeholder="Ex. : Netherite Ingot"></label>
+    <datalist id="liste-items"></datalist>
+    <div class="duo">
+      <label><span>Quantité</span><input name="qte" type="number" min="1" step="1" required inputmode="numeric"></label>
+      <label><span>Prix proposé en € <small>(facultatif)</small></span><input name="prix" type="number" min="0" step="0.01" inputmode="decimal"></label>
+    </div>
+    <label><span>Message <small>(facultatif)</small></span><textarea name="message" rows="4" maxlength="500" placeholder="Enchantements, délai, autre chose…"></textarea></label>
+    <p class="erreur" id="erreur" role="alert"></p>
+    <button class="envoyer px" type="submit">Envoyer ma demande</button>
+  </form>
+  <div class="card merci" id="merci" hidden tabindex="-1">
+    <h2 class="px">Demande envoyée</h2>
+    <p id="merci-txt"></p>
+    <button class="envoyer px" type="button" id="encore">Faire une autre demande</button>
+  </div>
+</div>
 <div class="wrap" id="boutique" hidden>
   <header>
     <div class="logo"><a href="#" title="Accueil"><img class="icon" data-key="redstone" data-cat="Redstone" alt="Accueil"></a></div>
@@ -200,7 +253,7 @@
 </div>
 
 <script>
-let DATA = {"ventes": [{"date": "2026-11-30", "item": "Firework Rocket", "qte": 128, "prix": 6.0, "acheteur": ""}, {"date": "2026-11-30", "item": "Slimeball", "qte": 320, "prix": 0.875, "acheteur": ""}, {"date": "2026-12-01", "item": "Firework Rocket", "qte": 256, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Totem of Undying", "qte": 1, "prix": 1000.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Golden Carrot", "qte": 320, "prix": 1.5625, "acheteur": ""}, {"date": "2026-12-02", "item": "Firework Rocket", "qte": 128, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Totem of Undying", "qte": 1, "prix": 1000.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Carrot", "qte": 64, "prix": 0.390625, "acheteur": ""}, {"date": "2026-12-02", "item": "Block of Iron", "qte": 192, "prix": 2.96875, "acheteur": ""}, {"date": "2026-12-04", "item": "Firework Rocket", "qte": 256, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-05", "item": "Firework Rocket", "qte": 128, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-07", "item": "Carrot", "qte": 192, "prix": 0.39, "acheteur": ""}, {"date": "2026-12-07", "item": "Totem of Undying", "qte": 1, "prix": 1000.0, "acheteur": ""}, {"date": "2026-12-07", "item": "Nether Quartz", "qte": 880, "prix": 4.6875, "acheteur": ""}, {"date": "2026-12-07", "item": "Carrot", "qte": 512, "prix": 0.39, "acheteur": ""}, {"date": "2026-12-08", "item": "Nether Quartz", "qte": 80, "prix": 4.6875, "acheteur": ""}, {"date": "2026-12-11", "item": "Golden Carrot", "qte": 512, "prix": 1.5625, "acheteur": ""}, {"date": "2026-12-11", "item": "Carrot", "qte": 64, "prix": 0.390625, "acheteur": ""}, {"date": "2026-12-15", "item": "Netherite Upgrade", "qte": 4, "prix": 2400.0, "acheteur": ""}], "taxe": 0.1, "items": {"Carrot": ["carrot", "Nourriture"], "Netherite Upgrade": ["netherite_upgrade_smithing_template", "Objets divers"], "Golden Carrot": ["golden_carrot", "Nourriture"], "Totem of Undying": ["totem_of_undying", "Objets divers"], "Block of Iron": ["iron_block", "Blocs"], "Nether Quartz": ["quartz", "Minerais et matériaux"], "Slimeball": ["slime_ball", "Blocs"], "Firework Rocket": ["firework_rocket", "Objets divers"]}, "genere": "2026-12-15T18:40:38", "fichier": "comptes_minecraft_26.3.xlsx"};
+let DATA = {"ventes": [{"date": "2026-11-30", "item": "Firework Rocket", "qte": 128, "prix": 6.0, "acheteur": ""}, {"date": "2026-11-30", "item": "Slimeball", "qte": 320, "prix": 0.875, "acheteur": ""}, {"date": "2026-12-01", "item": "Firework Rocket", "qte": 256, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Totem of Undying", "qte": 1, "prix": 1000.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Golden Carrot", "qte": 320, "prix": 1.5625, "acheteur": ""}, {"date": "2026-12-02", "item": "Firework Rocket", "qte": 128, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Totem of Undying", "qte": 1, "prix": 1000.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Carrot", "qte": 64, "prix": 0.390625, "acheteur": ""}, {"date": "2026-12-02", "item": "Block of Iron", "qte": 192, "prix": 2.96875, "acheteur": ""}, {"date": "2026-12-04", "item": "Firework Rocket", "qte": 256, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-05", "item": "Firework Rocket", "qte": 128, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-07", "item": "Carrot", "qte": 192, "prix": 0.39, "acheteur": ""}, {"date": "2026-12-07", "item": "Totem of Undying", "qte": 1, "prix": 1000.0, "acheteur": ""}, {"date": "2026-12-07", "item": "Nether Quartz", "qte": 880, "prix": 4.6875, "acheteur": ""}, {"date": "2026-12-07", "item": "Carrot", "qte": 512, "prix": 0.39, "acheteur": ""}, {"date": "2026-12-08", "item": "Nether Quartz", "qte": 80, "prix": 4.6875, "acheteur": ""}, {"date": "2026-12-11", "item": "Golden Carrot", "qte": 512, "prix": 1.5625, "acheteur": ""}, {"date": "2026-12-11", "item": "Carrot", "qte": 64, "prix": 0.390625, "acheteur": ""}, {"date": "2026-12-15", "item": "Netherite Upgrade", "qte": 4, "prix": 2400.0, "acheteur": ""}], "taxe": 0.1, "items": {"Slimeball": ["slime_ball", "Blocs"], "Netherite Upgrade": ["netherite_upgrade_smithing_template", "Objets divers"], "Golden Carrot": ["golden_carrot", "Nourriture"], "Block of Iron": ["iron_block", "Blocs"], "Nether Quartz": ["quartz", "Minerais et matériaux"], "Firework Rocket": ["firework_rocket", "Objets divers"], "Totem of Undying": ["totem_of_undying", "Objets divers"], "Carrot": ["carrot", "Nourriture"]}, "genere": "2026-12-15T18:50:18", "fichier": "comptes_minecraft_26.3.xlsx"};
 
 const TEX_BASE = "https://raw.githubusercontent.com/PrismarineJS/minecraft-assets/master/data/1.21.9/";
 const CAT_EMOJI = { "Blocs": "🧱", "Objets divers": "🎆", "Minerais et matériaux": "💎", "Nourriture": "🥕",
@@ -394,13 +447,55 @@ const braises = (() => {
 
 // ---- Accueil (image) par défaut, le shop quand l'adresse finit par #boutique ----
 function vue() {
-  const shop = location.hash === "#boutique";
-  $("accueil").hidden = shop;
+  const shop = location.hash === "#boutique", dem = location.hash === "#demande";
+  $("accueil").hidden = shop || dem;
   $("accueil").classList.remove("ouvre");
   $("boutique").hidden = !shop;
+  $("demande").hidden = !dem;
   if (shop) { braises.stop(); scrollTo(0, 0); animerKpis(); pousserBarres(); }
+  else if (dem) { braises.stop(); scrollTo(0, 0); chargerListeItems(); }
   else braises.start();
 }
+
+// ---- Page demande : envoie dans le Google Form du shop (les clients peuvent seulement ajouter une demande) ----
+const FORM = "https://docs.google.com/forms/d/e/1FAIpQLSfQQABQxw_ePM1jMxWZwcY5EKWLcL9LyMEMHSi8_Ys1OynEYg/formResponse";
+const CHAMPS = { pseudo: "entry.348934472", objet: "entry.122153825", qte: "entry.425926243", prix: "entry.2074001069", message: "entry.1485094660" };
+let listeChargee = false;
+function chargerListeItems() {
+  if (listeChargee) return; listeChargee = true;
+  fetch("items.json").then(r => r.json())
+    .then(items => $("liste-items").replaceChildren(...Object.keys(items).sort().map(n => { const o = el("option"); o.value = n; return o; })))
+    .catch(() => { listeChargee = false; });
+}
+$("formdem").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, bouton = f.querySelector("button");
+  const manquants = [...f.querySelectorAll("[required]")].filter(i => !i.value.trim() || !i.checkValidity());
+  f.querySelectorAll("input, textarea").forEach(i => i.setAttribute("aria-invalid", manquants.includes(i)));
+  if (manquants.length) {
+    $("erreur").textContent = "Remplis ton pseudo, l'item voulu et une quantité d'au moins 1.";
+    manquants[0].focus(); return;
+  }
+  $("erreur").textContent = "";
+  const corps = new URLSearchParams();
+  for (const [nom, entree] of Object.entries(CHAMPS)) corps.append(entree, f.elements[nom].value.trim());
+  bouton.disabled = true; bouton.textContent = "Envoi…";
+  try {
+    // no-cors : Google ne renvoie pas de réponse lisible, seule une coupure réseau fait échouer l'envoi
+    await fetch(FORM, { method: "POST", mode: "no-cors", body: corps });
+    $("merci-txt").textContent = `Je regarde ta demande pour ${f.elements.qte.value} × ${f.elements.objet.value.trim()} et je contacte ${f.elements.pseudo.value.trim()} en jeu.`;
+    f.hidden = true; $("merci").hidden = false; $("merci").focus();
+  } catch {
+    $("erreur").textContent = "La demande n'est pas partie : vérifie ta connexion Internet et réessaie.";
+  } finally {
+    bouton.disabled = false; bouton.textContent = "Envoyer ma demande";
+  }
+});
+$("encore").onclick = () => {
+  const f = $("formdem"), pseudo = f.elements.pseudo.value;
+  f.reset(); f.elements.pseudo.value = pseudo;
+  $("merci").hidden = true; f.hidden = false; f.elements.objet.focus();
+};
 document.querySelector(".entrer").addEventListener("click", e => {
   e.preventDefault();
   $("accueil").classList.add("ouvre");
