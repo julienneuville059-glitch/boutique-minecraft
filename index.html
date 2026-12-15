@@ -38,7 +38,27 @@
   .accueil::before { content: ""; position: absolute; inset: -40px; background: url(banniere.jpg) center / cover;
     filter: blur(28px) brightness(.45); }
   .accueil img { position: relative; width: min(1100px, 100%); max-height: 70vh; object-fit: contain;
-    border: 3px solid #000; box-shadow: 0 0 0 2px var(--red2), 0 20px 60px rgba(227,38,47,.35); }
+    border: 3px solid #000; box-shadow: 0 0 0 2px var(--red2), 0 20px 60px rgba(227,38,47,.35);
+    animation: respire 9s ease-in-out infinite alternate; }
+  @keyframes respire { from { transform: scale(1); } to { transform: scale(1.03); } }
+  #braises { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .accueil .entrer { animation: pouls 2.4s ease-in-out infinite; }
+  @keyframes pouls { 50% { box-shadow: inset -4px -4px 0 var(--red2), inset 4px 4px 0 #ff7a80, 0 0 55px rgba(255,77,85,.85); } }
+  /* clic sur Entrer : flash de redstone puis l'accueil s'efface */
+  .accueil.ouvre { animation: ouvrir .55s ease-in forwards; pointer-events: none; }
+  @keyframes ouvrir { 30% { filter: brightness(2.2) saturate(1.4); } 100% { opacity: 0; transform: scale(1.08); } }
+  #son { position: fixed; z-index: 20; bottom: calc(12px + env(safe-area-inset-bottom)); right: 12px; font-size: 9px; color: var(--txt);
+    background: #000c; border: 2px solid var(--red2); padding: 10px 12px; cursor: pointer; }
+  #son[aria-pressed="false"] { color: var(--mute); border-color: var(--line); }
+  #son:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  /* nouvelle vente reçue en direct */
+  .kpi.flash { animation: flash 1.4s ease-out; }
+  @keyframes flash { 0% { box-shadow: 0 0 0 4px var(--accent), 0 0 50px var(--red); transform: scale(1.04); } }
+  @media (prefers-reduced-motion: reduce) {
+    .accueil img, .accueil .entrer, .kpi.flash { animation: none; }
+    .accueil.ouvre { animation-duration: .01s; }
+    .bar .b { transition: none !important; }
+  }
   .accueil .entrer { position: relative; font-size: 15px; color: #fff; text-decoration: none; background: var(--red);
     border: 3px solid #000; padding: 18px 30px; box-shadow: inset -4px -4px 0 var(--red2), inset 4px 4px 0 #ff7a80, 0 0 30px rgba(227,38,47,.5);
     text-shadow: 2px 2px 0 #000; transition: transform .1s; white-space: nowrap; text-align: center; }
@@ -78,7 +98,7 @@
     background: var(--panel); border: 3px solid #000; padding: 16px;
     box-shadow: inset -4px -4px 0 #050505, inset 4px 4px 0 #26262a; border-top-color: var(--red2);
   }
-  .kpi .lbl { font-size: 12px; color: var(--mute); text-transform: uppercase; letter-spacing: .06em; display: flex; gap: 8px; align-items: center; }
+  .kpi .lbl { font-size: 13px; color: var(--mute); display: flex; gap: 8px; align-items: center; }
   .kpi .lbl img { width: 20px; height: 20px; }
   .kpi .val { font-size: 26px; font-weight: 800; margin-top: 8px; }
   .kpi.main { border-color: var(--red); }
@@ -92,7 +112,7 @@
   .chart { display: flex; align-items: flex-end; gap: 6px; height: 220px; padding-top: 10px; }
   .bar { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; position: relative; }
   .bar .b { width: 100%; background: linear-gradient(var(--red), var(--red2)); border: 2px solid #000;
-    box-shadow: inset 3px 3px 0 rgba(255,255,255,.25); min-height: 2px; transition: height .4s; }
+    box-shadow: inset 3px 3px 0 rgba(255,255,255,.25); min-height: 2px; transition: height .7s cubic-bezier(.2,.9,.3,1.2); }
   .bar .b.zero { background: var(--line); box-shadow: none; }
   .bar .m { font-size: 11px; color: var(--mute); margin-top: 6px; }
   .bar .v { font-size: 10px; color: var(--txt); margin-bottom: 4px; white-space: nowrap; }
@@ -133,7 +153,9 @@
 </style>
 </head>
 <body>
+<button id="son" class="px" type="button" aria-pressed="true">Son : oui</button>
 <section class="accueil" id="accueil">
+  <canvas id="braises" aria-hidden="true"></canvas>
   <img src="banniere.jpg" alt="AvenShop, ma boutique Minecraft">
   <a class="entrer px" href="#boutique">Entrer dans le shop</a>
 </section>
@@ -183,7 +205,7 @@
 </div>
 
 <script>
-let DATA = {"ventes": [{"date": "2026-11-30", "item": "Firework Rocket", "qte": 128, "prix": 6.0, "acheteur": ""}, {"date": "2026-11-30", "item": "Slimeball", "qte": 320, "prix": 0.875, "acheteur": ""}, {"date": "2026-12-01", "item": "Firework Rocket", "qte": 256, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Totem of Undying", "qte": 1, "prix": 1000.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Golden Carrot", "qte": 320, "prix": 1.5625, "acheteur": ""}, {"date": "2026-12-02", "item": "Firework Rocket", "qte": 128, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Totem of Undying", "qte": 1, "prix": 1000.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Carrot", "qte": 64, "prix": 0.390625, "acheteur": ""}, {"date": "2026-12-02", "item": "Block of Iron", "qte": 192, "prix": 2.96875, "acheteur": ""}, {"date": "2026-12-04", "item": "Firework Rocket", "qte": 256, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-05", "item": "Firework Rocket", "qte": 128, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-07", "item": "Carrot", "qte": 192, "prix": 0.39, "acheteur": ""}, {"date": "2026-12-07", "item": "Totem of Undying", "qte": 1, "prix": 1000.0, "acheteur": ""}, {"date": "2026-12-07", "item": "Nether Quartz", "qte": 880, "prix": 4.6875, "acheteur": ""}, {"date": "2026-12-07", "item": "Carrot", "qte": 512, "prix": 0.39, "acheteur": ""}, {"date": "2026-12-08", "item": "Nether Quartz", "qte": 80, "prix": 4.6875, "acheteur": ""}, {"date": "2026-12-11", "item": "Golden Carrot", "qte": 512, "prix": 1.5625, "acheteur": ""}, {"date": "2026-12-11", "item": "Carrot", "qte": 64, "prix": 0.390625, "acheteur": ""}, {"date": "2026-12-15", "item": "Netherite Upgrade", "qte": 4, "prix": 2400.0, "acheteur": ""}], "taxe": 0.1, "items": {"Totem of Undying": ["totem_of_undying", "Objets divers"], "Golden Carrot": ["golden_carrot", "Nourriture"], "Block of Iron": ["iron_block", "Blocs"], "Nether Quartz": ["quartz", "Minerais et matériaux"], "Carrot": ["carrot", "Nourriture"], "Netherite Upgrade": ["netherite_upgrade_smithing_template", "Objets divers"], "Firework Rocket": ["firework_rocket", "Objets divers"], "Slimeball": ["slime_ball", "Blocs"]}, "genere": "2026-12-15T18:27:21", "fichier": "comptes_minecraft_26.3.xlsx"};
+let DATA = {"ventes": [{"date": "2026-11-30", "item": "Firework Rocket", "qte": 128, "prix": 6.0, "acheteur": ""}, {"date": "2026-11-30", "item": "Slimeball", "qte": 320, "prix": 0.875, "acheteur": ""}, {"date": "2026-12-01", "item": "Firework Rocket", "qte": 256, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Totem of Undying", "qte": 1, "prix": 1000.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Golden Carrot", "qte": 320, "prix": 1.5625, "acheteur": ""}, {"date": "2026-12-02", "item": "Firework Rocket", "qte": 128, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Totem of Undying", "qte": 1, "prix": 1000.0, "acheteur": ""}, {"date": "2026-12-02", "item": "Carrot", "qte": 64, "prix": 0.390625, "acheteur": ""}, {"date": "2026-12-02", "item": "Block of Iron", "qte": 192, "prix": 2.96875, "acheteur": ""}, {"date": "2026-12-04", "item": "Firework Rocket", "qte": 256, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-05", "item": "Firework Rocket", "qte": 128, "prix": 6.0, "acheteur": ""}, {"date": "2026-12-07", "item": "Carrot", "qte": 192, "prix": 0.39, "acheteur": ""}, {"date": "2026-12-07", "item": "Totem of Undying", "qte": 1, "prix": 1000.0, "acheteur": ""}, {"date": "2026-12-07", "item": "Nether Quartz", "qte": 880, "prix": 4.6875, "acheteur": ""}, {"date": "2026-12-07", "item": "Carrot", "qte": 512, "prix": 0.39, "acheteur": ""}, {"date": "2026-12-08", "item": "Nether Quartz", "qte": 80, "prix": 4.6875, "acheteur": ""}, {"date": "2026-12-11", "item": "Golden Carrot", "qte": 512, "prix": 1.5625, "acheteur": ""}, {"date": "2026-12-11", "item": "Carrot", "qte": 64, "prix": 0.390625, "acheteur": ""}, {"date": "2026-12-15", "item": "Netherite Upgrade", "qte": 4, "prix": 2400.0, "acheteur": ""}], "taxe": 0.1, "items": {"Golden Carrot": ["golden_carrot", "Nourriture"], "Block of Iron": ["iron_block", "Blocs"], "Nether Quartz": ["quartz", "Minerais et matériaux"], "Carrot": ["carrot", "Nourriture"], "Totem of Undying": ["totem_of_undying", "Objets divers"], "Netherite Upgrade": ["netherite_upgrade_smithing_template", "Objets divers"], "Firework Rocket": ["firework_rocket", "Objets divers"], "Slimeball": ["slime_ball", "Blocs"]}, "genere": "2026-12-15T18:38:36", "fichier": "comptes_minecraft_26.3.xlsx"};
 
 const TEX_BASE = "https://raw.githubusercontent.com/PrismarineJS/minecraft-assets/master/data/1.21.9/";
 const CAT_EMOJI = { "Blocs": "🧱", "Objets divers": "🎆", "Minerais et matériaux": "💎", "Nourriture": "🥕",
@@ -218,12 +240,15 @@ function setSrc(img) {
   img.src = TEX_BASE + (m[1] === "block" ? "blocks/" : "items/") + m[2] + ".png";
 }
 
-function kpi(label, value, key, main) {
+// n + f : la valeur peut défiler de 0 à n à l'entrée dans le shop
+function kpi(label, value, key, main, n, f) {
   const c = el("div", "card kpi" + (main ? " main" : ""));
   const l = el("div", "lbl");
   if (key) { const i = el("img", "icon"); i.dataset.key = key; i.dataset.cat = ""; setSrc(i); l.append(i); }
   l.append(label);
-  c.append(l, el("div", "val", value));
+  const v = el("div", "val", value);
+  if (f) { v.n = n; v.f = f; }
+  c.append(l, v);
   return c;
 }
 
@@ -240,13 +265,13 @@ function render() {
   const lastDate = sales.length ? sales.map(s => s.date).sort().at(-1) : null;
 
   $("kpis").replaceChildren(
-    kpi("Chiffre d'affaires " + year, eur0(ca), "redstone", true),
-    kpi("Après taxe (" + Math.round(DATA.taxe * 100) + " %)", eur0(ca * (1 - DATA.taxe)), "gold_ingot"),
-    kpi("Ventes", int(ys.length), "book"),
-    kpi("Vente moyenne", eur(ys.length ? ca / ys.length : 0), "paper"),
-    kpi("Items vendus", int(qte), "bundle"),
-    kpi("7 derniers jours", eur0(last7), "clock"),
-    kpi("Mois en cours", eur0(month), "map"),
+    kpi("Chiffre d'affaires " + year, eur0(ca), "redstone", true, ca, eur0),
+    kpi("Après taxe (" + Math.round(DATA.taxe * 100) + " %)", eur0(ca * (1 - DATA.taxe)), "gold_ingot", false, ca * (1 - DATA.taxe), eur0),
+    kpi("Ventes", int(ys.length), "book", false, ys.length, v => int(Math.round(v))),
+    kpi("Vente moyenne", eur(ys.length ? ca / ys.length : 0), "paper", false, ys.length ? ca / ys.length : 0, eur),
+    kpi("Items vendus", int(qte), "bundle", false, qte, v => int(Math.round(v))),
+    kpi("7 derniers jours", eur0(last7), "clock", false, last7, eur0),
+    kpi("Mois en cours", eur0(month), "map", false, month, eur0),
     kpi("Dernière vente", lastDate ? new Date(lastDate + "T00:00:00").toLocaleDateString("fr-FR", { day: "2-digit", month: "short" }) : "—", "writable_book"),
   );
 
@@ -256,10 +281,12 @@ function render() {
   const max = Math.max(...pm, 1);
   $("chart").replaceChildren(...pm.map((v, i) => {
     const b = el("div", "bar"); b.title = MOIS[i] + " : " + eur(v);
-    const bar = el("div", "b" + (v ? "" : " zero")); bar.style.height = (v / max * 80) + "%";
+    const bar = el("div", "b" + (v ? "" : " zero")); bar.style.height = "0"; bar.dataset.h = (v / max * 80) + "%";
+    bar.style.transitionDelay = i * 45 + "ms";
     b.append(el("div", "v", v ? Math.round(v).toLocaleString("fr-FR") + " €" : ""), bar, el("div", "m", MOIS[i]));
     return b;
   }));
+  pousserBarres();
 
   // par item
   const byItem = {};
@@ -320,16 +347,115 @@ function charger(d) {
 }
 $("year").onchange = render;
 $("q").oninput = renderHist;
-charger(DATA);
 
-// Accueil (image) par défaut, le shop quand l'adresse finit par #boutique : le bouton Retour revient à l'accueil
+const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Barres du graphique : partent de 0 et montent (deux images d'attente pour que la transition joue)
+function pousserBarres() {
+  requestAnimationFrame(() => requestAnimationFrame(() =>
+    document.querySelectorAll("#chart .b").forEach(b => b.style.height = b.dataset.h)));
+}
+
+// ---- Sons : synthétisés sur place (aucun fichier), activés seulement après un clic ----
+let audio = null, sonActif = localStorage.getItem("avenshop-son") !== "non";
+function ctx() {
+  if (!sonActif) return null;
+  audio ||= new (window.AudioContext || window.webkitAudioContext)();
+  if (audio.state === "suspended") audio.resume();
+  return audio;
+}
+function note(freq, debut, duree, type = "square", vol = .05, freqFin) {
+  const a = ctx(); if (!a) return;
+  const t = a.currentTime + debut, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (freqFin) o.frequency.exponentialRampToValueAtTime(freqFin, t + duree);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + duree);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + duree);
+}
+function bruit(debut, duree, de, a2, vol = .25) {
+  const a = ctx(); if (!a) return;
+  const t = a.currentTime + debut, buf = a.createBuffer(1, a.sampleRate * duree, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = buf; f.type = "bandpass"; f.Q.value = 3;
+  f.frequency.setValueAtTime(de, t); f.frequency.exponentialRampToValueAtTime(a2, t + duree);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + duree);
+  s.connect(f).connect(g).connect(a.destination); s.start(t);
+}
+const SON = {
+  survol: () => note(1400, 0, .04, "square", .02),
+  coffre: () => { bruit(0, .35, 300, 1600, .3); note(95, 0, .3, "sine", .3, 45); note(180, .18, .12, "square", .04, 140); },
+  xp: i => note(700 + i * 55, 0, .06, "sine", .05),
+  niveau: () => [523, 659, 784, 1047].forEach((f, i) => note(f, i * .09, .22, "square", .045)),
+  vente: () => { note(988, 0, .12, "square", .05); note(1319, .1, .35, "square", .05); },
+};
+function majBoutonSon() { $("son").setAttribute("aria-pressed", sonActif); $("son").textContent = "Son : " + (sonActif ? "oui" : "non"); }
+$("son").onclick = () => { sonActif = !sonActif; localStorage.setItem("avenshop-son", sonActif ? "oui" : "non"); majBoutonSon(); if (sonActif) SON.survol(); };
+majBoutonSon();
+
+// ---- Les chiffres défilent comme une barre d'XP, avec un ding à la fin ----
+function animerKpis(son) {
+  const vals = [...document.querySelectorAll("#kpis .val")].filter(v => v.f);
+  if (calme) return;
+  const t0 = performance.now(), duree = 1100; let tic = -1;
+  vals.forEach(v => v.textContent = v.f(0));
+  (function pas(t) {
+    const p = Math.min((t - t0) / duree, 1), e = 1 - Math.pow(1 - p, 3);
+    vals.forEach(v => v.textContent = v.f(v.n * e));
+    const k = Math.floor(p * 14);
+    if (son && k > tic && p < 1) { tic = k; SON.xp(k); }
+    if (p < 1) requestAnimationFrame(pas);
+    else { vals.forEach(v => v.textContent = v.f(v.n)); if (son) SON.niveau(); }
+  })(t0);
+}
+
+// ---- Braises de nether qui montent derrière la bannière ----
+const braises = (() => {
+  const c = $("braises"), g = c.getContext("2d"), parts = [];
+  let actif = false;
+  const COUL = ["#ff4d55", "#e3262f", "#ff8a3c", "#8c0f16"];
+  const neuve = bas => ({ x: Math.random() * c.width, y: bas ? c.height + 10 : Math.random() * c.height,
+    s: (2 + Math.random() * 4) * devicePixelRatio, v: (.3 + Math.random() * .9) * devicePixelRatio,
+    o: Math.random() * Math.PI * 2, col: COUL[Math.random() * COUL.length | 0] });
+  function taille() { c.width = c.clientWidth * devicePixelRatio; c.height = c.clientHeight * devicePixelRatio; }
+  function img() {
+    if (!actif) return;
+    g.clearRect(0, 0, c.width, c.height);
+    parts.forEach((p, i) => {
+      p.y -= p.v; p.o += .03; p.x += Math.sin(p.o) * .4;
+      if (p.y < -10) parts[i] = neuve(true);
+      g.globalAlpha = Math.max(0, Math.min(1, p.y / c.height + .15));
+      g.fillStyle = p.col; g.fillRect(p.x | 0, p.y | 0, p.s, p.s);   // carrés : braises en pixels
+    });
+    requestAnimationFrame(img);
+  }
+  addEventListener("resize", () => actif && taille());
+  return {
+    start() { if (calme || actif) return; actif = true; taille(); parts.length = 0; for (let i = 0; i < 60; i++) parts.push(neuve(false)); img(); },
+    stop() { actif = false; },
+  };
+})();
+
+// ---- Accueil (image) par défaut, le shop quand l'adresse finit par #boutique ----
+let entreeAvecSon = false;
 function vue() {
   const shop = location.hash === "#boutique";
   $("accueil").hidden = shop;
+  $("accueil").classList.remove("ouvre");
   $("boutique").hidden = !shop;
-  if (shop) scrollTo(0, 0);
+  if (shop) { braises.stop(); scrollTo(0, 0); animerKpis(entreeAvecSon); pousserBarres(); entreeAvecSon = false; }
+  else braises.start();
 }
+document.querySelector(".entrer").addEventListener("mouseenter", () => audio && SON.survol());
+document.querySelector(".entrer").addEventListener("click", e => {
+  e.preventDefault();
+  SON.coffre();
+  entreeAvecSon = true;
+  $("accueil").classList.add("ouvre");
+  setTimeout(() => location.hash = "boutique", calme ? 0 : 450);
+});
 addEventListener("hashchange", vue);
+charger(DATA);
 vue();
 
 // En ligne : relit data.json toutes les minutes et à chaque retour sur l'app
@@ -337,7 +463,15 @@ function rafraichir() {
   if (location.protocol === "file:") return;
   fetch("data.json?t=" + Date.now(), { cache: "no-store" })
     .then(r => r.ok ? r.json() : null)
-    .then(d => { if (d && d.genere !== DATA.genere) charger(d); })
+    .then(d => {
+      if (!d || d.genere === DATA.genere) return;
+      const nouvelle = d.ventes.length > DATA.ventes.length;
+      charger(d);
+      if (nouvelle) {   // une vente vient d'arriver : la carte du chiffre d'affaires s'allume
+        const k = document.querySelector(".kpi.main"); k.classList.remove("flash"); void k.offsetWidth; k.classList.add("flash");
+        if (audio) SON.vente();
+      }
+    })
     .catch(() => {});
 }
 rafraichir();
